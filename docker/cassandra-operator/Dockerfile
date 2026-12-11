@@ -27,10 +27,7 @@ RUN cd cmd/manager \
         -o /tmp/cassandra-operator
 
 # Build final image
-FROM alpine:3.11.2
+# Preserve the existing certificate remediation.
+FROM arczonesclusterextensions.azurecr.io/cassandra-operator/cassandra-operator@sha256:035e58952f3abb8cd6a6f76f62f96b935c6fe9c90505856a8959584f32814a86
 
-COPY --from=builder /tmp/cassandra-operator .
-COPY --from=builder /etc/passwd /etc/passwd
-USER 999
-RUN mkdir -p /tmp
-CMD ["./cassandra-operator"]
+COPY --from=builder /tmp/cassandra-operator /cassandra-operator
