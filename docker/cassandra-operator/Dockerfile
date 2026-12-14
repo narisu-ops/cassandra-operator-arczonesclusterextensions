@@ -1,6 +1,8 @@
-ARG GOLANG_BASE_IMAGE=golang:1.13.8
+ARG GOLANG_BASE_IMAGE=golang:1.26.10
 
 FROM ${GOLANG_BASE_IMAGE} AS builder
+
+ENV GOTOOLCHAIN=local
 
 ARG version
 
@@ -25,10 +27,13 @@ RUN cd cmd/manager \
         -o /tmp/cassandra-operator
 
 # Build final image
-FROM alpine:3.11.2
+FROM alpine:3.25
 
-COPY --from=builder /tmp/cassandra-operator .
+RUN apk add --no-cache ca-certificates \
+    && update-ca-certificates
+
+COPY --from=builder /tmp/cassandra-operator /cassandra-operator
 COPY --from=builder /etc/passwd /etc/passwd
+
 USER 999
-RUN mkdir -p /tmp
-CMD ["./cassandra-operator"]
+CMD ["/cassandra-operator"]
